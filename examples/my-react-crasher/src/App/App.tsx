@@ -64,7 +64,7 @@ function App() {
       filename: file.name,
       data: file,
     }));
-    await postFeedback(data.title, {
+    await postFeedback(data.group, {
       description: data.description,
       attachments,
     });
