@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './FeedbackDialog.module.css';
 
 export interface FeedbackData {
-  title: string;
+  group: string;
   description: string;
   attachments: File[];
 }
@@ -13,7 +13,7 @@ interface FeedbackDialogProps {
 }
 
 export default function FeedbackDialog({ onClose, onSubmit }: FeedbackDialogProps) {
-  const [title, setTitle] = useState('');
+  const [group, setGroup] = useState('');
   const [description, setDescription] = useState('');
   const [attachments, setAttachments] = useState<File[]>([]);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export default function FeedbackDialog({ onClose, onSubmit }: FeedbackDialogProp
   }
 
   function handleSubmit() {
-    onSubmit({ title, description, attachments });
+    onSubmit({ group, description, attachments });
   }
 
   return (
@@ -43,13 +43,13 @@ export default function FeedbackDialog({ onClose, onSubmit }: FeedbackDialogProp
           <h2>Send Feedback</h2>
         </div>
         <div className={styles.body}>
-          <label htmlFor="feedback-title">Title</label>
+          <label htmlFor="feedback-group">Group</label>
           <input
-            id="feedback-title"
+            id="feedback-group"
             type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Summarize your feedback"
+            value={group}
+            onChange={(e) => setGroup(e.target.value)}
+            placeholder="e.g. Bug, Friction or UX (Menus)"
           />
           <label htmlFor="feedback-description">Description</label>
           <textarea
@@ -74,7 +74,7 @@ export default function FeedbackDialog({ onClose, onSubmit }: FeedbackDialogProp
           </button>
           <button
             className={`${styles.btn} ${styles.submit}`}
-            disabled={!title.trim()}
+            disabled={!group.trim()}
             onClick={handleSubmit}
           >
             Submit

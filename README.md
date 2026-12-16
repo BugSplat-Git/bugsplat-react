@@ -21,7 +21,7 @@ BugSplat supports the collection of errors and user feedback in React applicatio
 [ErrorBoundary](https://reactjs.org/docs/error-boundaries.html)
 component in order to capture rendering errors in child components and
 post them to BugSplat where they can be tracked and managed. It also provides
-a `useFeedback` hook for collecting user feedback such as titles, descriptions,
+a `useFeedback` hook for submitting user feedback with a group, a description,
 and file attachments. Adding BugSplat to your React application is extremely
 easy. Before getting started please complete the following tasks:
 
@@ -259,9 +259,11 @@ function App() {
 
 ## User Feedback
 
-Want to collect user feedback such as titles, descriptions, and file
-attachments? Use the `useFeedback` hook to submit feedback directly to your
-BugSplat dashboard.
+Want to collect user feedback? Use the `useFeedback` hook to submit feedback
+directly to your BugSplat dashboard. `postFeedback` takes the group to file the
+report under, such as `Bug`, `Friction`, `Configuration` or `Idea`, or a
+narrower one such as `UX (Menus)`. Put the specifics of one report in
+`description`, and add file attachments if you have them.
 
 ```jsx
 // src/FeedbackForm.tsx
@@ -270,7 +272,7 @@ import { useState } from 'react';
 import { useFeedback } from '@bugsplat/react';
 
 export default function FeedbackForm() {
-  const [title, setTitle] = useState('');
+  const [group, setGroup] = useState('');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState<FileList | null>(null);
   const { postFeedback, loading, response, error } = useFeedback();
@@ -282,7 +284,7 @@ export default function FeedbackForm() {
       ? Array.from(files).map((file) => ({ filename: file.name, data: file }))
       : [];
 
-    await postFeedback(title, { description, attachments });
+    await postFeedback(group, { description, attachments });
   };
 
   if (response) {
@@ -293,9 +295,9 @@ export default function FeedbackForm() {
     <form onSubmit={handleSubmit}>
       <input
         type="text"
-        placeholder="Title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        placeholder="Group, e.g. Bug or UX (Menus)"
+        value={group}
+        onChange={(e) => setGroup(e.target.value)}
       />
       <textarea
         placeholder="Description"
@@ -580,20 +582,23 @@ function useErrorHandler(errorProp?: unknown): (error: unknown) => void;
 /**
  * Hook for submitting user feedback to BugSplat.
  *
+ * `postFeedback` takes the group to file the feedback under, such as "Bug", "Friction",
+ * "Configuration" or "Idea". Put the specifics of one report in `options.description`.
+ *
  * @returns Object with `postFeedback` function and `loading`/`response`/`error` state
  *
  * @example
  * const { postFeedback, loading, error } = useFeedback();
- * await postFeedback('Login button broken', { description: 'Nothing happens when I tap it' });
+ * await postFeedback('Bug', { description: 'Nothing happens when I tap the login button' });
  */
 function useFeedback(): {
   /**
    * Submit user feedback to BugSplat.
    *
-   * @param title - Feedback title
+   * @param group - Group to file the feedback under, such as "Bug", "Friction" or "Idea"
    * @param options - Optional BugSplat options (description, attachments, etc.)
    */
-  postFeedback: (title: string, options?: BugSplatOptions) => Promise<void>;
+  postFeedback: (group: string, options?: BugSplatOptions) => Promise<void>;
   /**
    * Whether feedback is currently being submitted
    */
