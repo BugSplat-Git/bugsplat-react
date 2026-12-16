@@ -33,6 +33,10 @@
     "bugsplat",
     "react"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BugSplat-Git/bugsplat-react.git"
+  },
   "author": "zmrl",
   "license": "MIT",
   "dependencies": {
