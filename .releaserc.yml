@@ -1,10 +1,11 @@
 branches:
   - main
 
+# There is no @semantic-release/git here: the organization's ruleset only lets
+# pull requests change main, so the workflow's token cannot push a release commit.
+# The version comes from the git tags, and package.json on main is not updated.
 plugins:
   - '@semantic-release/commit-analyzer'
   - '@semantic-release/release-notes-generator'
-  - '@semantic-release/changelog'
   - ['@semantic-release/npm', { tarballDir: 'release' }]
-  - '@semantic-release/git'
   - ['@semantic-release/github', { assets: 'release/*.tgz' }]

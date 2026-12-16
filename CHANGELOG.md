@@ -1,3 +1,5 @@
+Releases after 1.0.3 are listed on the [GitHub Releases](https://github.com/BugSplat-Git/bugsplat-react/releases) page.
+
 ## [1.0.3](https://github.com/BugSplat-Git/bugsplat-react/compare/v1.0.2...v1.0.3) (2022-09-08)
 
 

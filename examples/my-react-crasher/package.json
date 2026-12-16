@@ -23,7 +23,7 @@
     "build": "vite build",
     "build:pages": "vite build --mode pages",
     "start": "vite build && npm run symbol-upload && vite preview",
-    "symbol-upload": "env-cmd symbol-upload -d ./dist/assets",
+    "symbol-upload": "env-cmd --silent symbol-upload -d ./dist/assets",
     "test": "vitest"
   },
   "version": "1.0.0"

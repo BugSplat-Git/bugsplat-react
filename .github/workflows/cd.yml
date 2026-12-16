@@ -5,13 +5,50 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   release:
     concurrency: ci-${{ github.ref }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version tag and create the GitHub release
+      id-token: write # npm trusted publishing (OIDC)
+      issues: write # comment on released issues
+      pull-requests: write # comment on released pull requests
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Semantic Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes -p semantic-release@25.0.9 semantic-release
+
+  # Separate from the release, so a problem with the demo can't block a publish
+  # or make a run that published look like it failed.
+  demo:
+    concurrency: demo-${{ github.ref }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -26,19 +63,12 @@ jobs:
         run: npm run -w my-react-crasher build:pages
 
       - name: Upload Symbols
-        run: npm run -w my-react-crasher symbol-upload
-
-      - name: Semantic Release
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: >
-          npx 
-          -p semantic-release@19
-          -p @semantic-release/changelog@6
-          -p @semantic-release/exec@6
-          -p @semantic-release/git@10
-          semantic-release
+          BUGSPLAT_DATABASE: fred # the database in examples/my-react-crasher/.env.pages
+          SYMBOL_UPLOAD_CLIENT_ID: ${{ secrets.BUGSPLAT_CLIENT_ID }}
+          SYMBOL_UPLOAD_CLIENT_SECRET: ${{ secrets.BUGSPLAT_CLIENT_SECRET }}
+        run: npm run -w my-react-crasher symbol-upload
 
       - name: Deploy My React Crasher 🚀
         uses: JamesIves/github-pages-deploy-action@v4.2.5
