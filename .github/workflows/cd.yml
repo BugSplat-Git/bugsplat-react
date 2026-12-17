@@ -44,6 +44,13 @@ jobs:
     concurrency: demo-${{ github.ref }}
     runs-on: ubuntu-latest
     continue-on-error: true
+    permissions:
+      contents: read
+      pages: write # deploy to this repo's GitHub Pages site
+      id-token: write # deploy-pages verifies the deployment with OIDC
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,11 +77,11 @@ jobs:
           SYMBOL_UPLOAD_CLIENT_SECRET: ${{ secrets.BUGSPLAT_CLIENT_SECRET }}
         run: npm run -w my-react-crasher symbol-upload
 
-      - name: Deploy My React Crasher 🚀
-        uses: JamesIves/github-pages-deploy-action@v4.2.5
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          repository-name: BugSplat-Git/bugsplat-git.github.io
-          branch: gh-pages
-          folder: examples/my-react-crasher/dist
-          target-folder: my-react-crasher
-          token: ${{ secrets.GH_TOKEN }}
+          path: examples/my-react-crasher/dist
+
+      - name: Deploy My React Crasher 🚀
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(({mode}) => {
   return {
-    base: mode === "pages" ? "/my-react-crasher/" : "/",
+    base: mode === "pages" ? "/bugsplat-react/" : "/",
     plugins: [react()],
     envPrefix: 'BUGSPLAT_',
     build: {
