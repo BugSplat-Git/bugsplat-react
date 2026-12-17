@@ -30,7 +30,7 @@ easy. Before getting started please complete the following tasks:
   [database](https://app.bugsplat.com/v2/settings/company/databases)
   for your application
 - Check out the
-[live demo](https://bugsplat-git.github.io/my-react-crasher/)
+[live demo](https://bugsplat-git.github.io/bugsplat-react/)
 or view a [sample implementation](/examples/my-react-crasher) of BugSplat’s error reporting for React
 
 ## Get Started
